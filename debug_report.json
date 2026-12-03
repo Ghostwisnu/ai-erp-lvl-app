@@ -2,7 +2,11 @@
   "findings": {
     "build_status": {
       "lokal_berhasil": true,
-      "font_files_digenerate": ["instrument-sans-400-normal-DRC__1Mx.woff2", "instrument-sans-500-normal-Dk9ku72i.woff2", "instrument-sans-600-normal-B7fBEWYG.woff2"],
+      "font_files_digenerate": [
+        "instrument-sans-400-normal-DRC__1Mx.woff2",
+        "instrument-sans-500-normal-Dk9ku72i.woff2",
+        "instrument-sans-600-normal-B7fBEWYG.woff2"
+      ],
       "manifest_files": ["public/build/manifest.json", "public/build/fonts-manifest.json"],
       "build_assets_size": "3031 files in public/build/assets/"
     },
@@ -38,7 +42,7 @@
     "2. SETIPEKAN izin folder public/build/assets/ menjadi 755 (readable oleh web server)",
     "3. CLEAR semua Laravel cache di server dengan perintah berikut:",
     "   php artisan config:clear",
-    "   php artisan route:clear", 
+    "   php artisan route:clear",
     "   php artisan cache:clear",
     "   php artisan view:clear",
     "   rm -rf storage/framework/views/*",
