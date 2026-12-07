@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PrintExportGroup } from '@/components/print/print-kit';
 import { PageCard, text } from '@/components/master-data/master-kit';
 import { movementRefLabel, qty } from '@/components/inventory/inv-kit';
 
@@ -68,9 +69,20 @@ export default function Card({ items, selected_item_id, selected_item, opening_b
         title="Kartu Stok"
         description="Riwayat pergerakan stok per item (masuk, keluar, saldo berjalan)."
         actions={
-          <Button variant="outline" asChild>
-            <Link href="/admin/stocks">Kembali ke Stok</Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/admin/stocks">Kembali ke Stok</Link>
+            </Button>
+            <PrintExportGroup
+              printHref={itemId ? `/admin/stocks/card/print-pdf/${itemId}` : undefined}
+              printLabel="Cetak Kartu Stok"
+              exportHref={itemId ? `/admin/stocks/card/export-excel/${itemId}` : undefined}
+              query={{ from: from || undefined, to: to || undefined }}
+            />
+            {!itemId && (
+              <span className="text-xs text-gray-500">Pilih item dulu untuk mencetak kartu stok.</span>
+            )}
+          </div>
         }
       >
         <form onSubmit={submit} className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-4">

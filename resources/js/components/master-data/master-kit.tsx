@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { PrintExportGroup } from '@/components/print/print-kit';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -260,6 +261,10 @@ export function MasterIndex({
     extra,
     addHref,
     rowActions,
+    printHref,
+    exportHref,
+    printLabel,
+    exportLabel,
 }: {
     title: string;
     description?: string;
@@ -277,6 +282,12 @@ export function MasterIndex({
     addHref?: string;
     /** Aksi kustom per baris; default Lihat/Edit/Hapus. `null` = tanpa kolom Aksi. */
     rowActions?: ((row: Row) => ReactNode) | null;
+    /** Fase 4: tombol cetak daftar (PDF, tab baru). Filter aktif ikut terkirim. */
+    printHref?: string;
+    /** Fase 4: tombol ekspor daftar (XLSX, langsung download). */
+    exportHref?: string;
+    printLabel?: string;
+    exportLabel?: string;
 }) {
     const data: Row[] = paginator?.data ?? rows ?? [];
     const basePath = resource ? `/admin/${resource}` : '';
@@ -361,10 +372,25 @@ export function MasterIndex({
             title={title}
             description={description}
             actions={
-                addLabel ? (
-                    <Button asChild>
-                        <Link href={addHref ?? `${basePath}/create`}>+ {addLabel}</Link>
-                    </Button>
+                addLabel || printHref || exportHref ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                        {(printHref || exportHref) && (
+                            <PrintExportGroup
+                                printHref={printHref}
+                                printLabel={printLabel}
+                                exportHref={exportHref}
+                                exportLabel={exportLabel}
+                                query={buildParams()}
+                            />
+                        )}
+                        {addLabel && (
+                            <Button asChild>
+                                <Link href={addHref ?? `${basePath}/create`}>
+                                    + {addLabel}
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 ) : undefined
             }
         >
@@ -705,18 +731,24 @@ export function MasterShow({
     record,
     rows,
     extra,
+    printHref,
+    exportHref,
 }: {
     title: string;
     resource: string;
     record: Row;
     rows: ShowRow[];
     extra?: ReactNode;
+    /** Fase 4: cetak PDF detail (tab baru). */
+    printHref?: string;
+    /** Fase 4: ekspor Excel detail bila route-nya tersedia. */
+    exportHref?: string;
 }) {
     return (
         <PageCard
             title={title}
             actions={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button variant="outline" asChild>
                         <Link href={`/admin/${resource}`}>Kembali</Link>
                     </Button>
@@ -725,6 +757,7 @@ export function MasterShow({
                             Edit
                         </Link>
                     </Button>
+                    <PrintExportGroup printHref={printHref} exportHref={exportHref} />
                 </div>
             }
         >

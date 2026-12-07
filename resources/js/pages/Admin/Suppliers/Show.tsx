@@ -5,6 +5,7 @@ export default function Show({ supplier }: any) {
         <MasterShow
             title="Detail Supplier"
             resource="suppliers"
+            printHref={`/admin/suppliers/${supplier.id}/print-pdf`}
             record={supplier}
             rows={[
                 { label: 'Kode Supplier', value: supplier.supplier_code },

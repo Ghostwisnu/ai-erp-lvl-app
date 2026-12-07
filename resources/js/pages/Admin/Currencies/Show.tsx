@@ -7,6 +7,7 @@ export default function Show({ currency }: any) {
         <MasterShow
             title="Detail Mata Uang"
             resource="currencies"
+            printHref={`/admin/currencies/${currency.id}/print-pdf`}
             record={currency}
             rows={[
                 { label: 'Kode', value: currency.code },

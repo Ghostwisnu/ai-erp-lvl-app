@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { PageCard, text } from '@/components/master-data/master-kit';
+import { ExportExcelButton, PrintPdfButton } from '@/components/print/print-kit';
 import {
   PoStatusBadge,
   idr,
@@ -256,6 +257,8 @@ export default function Show({ po, statuses: _statuses, can_approve }: any) {
                 <Link href={`/admin/gr/create?po_id=${po?.id}`}>Buat Barang Datang</Link>
               </Button>
             )}
+            <PrintPdfButton href={`/admin/po/${po?.id}/print-pdf`} label="Cetak PDF" />
+            <ExportExcelButton href={`/admin/po/${po?.id}/export-excel`} label="Ekspor Excel" />
           </div>
         }
       >

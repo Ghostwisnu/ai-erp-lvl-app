@@ -13,6 +13,8 @@ export default function Index({ currencies, currencyRates }: any) {
             title="Mata Uang"
             description="Mata uang aktif dan histori kurs per tanggal berlaku."
             resource="currencies"
+            printHref="/admin/currencies/print-pdf"
+            exportHref="/admin/currencies/export-excel"
             addLabel="Tambah Mata Uang"
             rows={rows}
             searchable={false}

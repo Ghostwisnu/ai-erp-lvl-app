@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PrintExportGroup, PrintPdfIconLink, ExportExcelIconLink } from '@/components/print/print-kit';
 import { PageCard, text } from '@/components/master-data/master-kit';
 import { qty } from '@/components/inventory/inv-kit';
 
@@ -72,9 +73,17 @@ export default function Index({ stocks, summary, filters }: any) {
       title="Stok"
       description="Saldo stok per item. Baris dengan on hand di bawah min stock ditandai merah (D13)."
       actions={
-        <Button variant="outline" asChild>
-          <Link href="/admin/stocks/kartu-stok">Kartu Stok</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/admin/stocks/kartu-stok">Kartu Stok</Link>
+          </Button>
+          <PrintExportGroup
+            printHref="/admin/stocks/print-pdf"
+            printLabel="Cetak List Stok"
+            exportHref="/admin/stocks/export-excel"
+            query={{ search, low: onlyLow ? 1 : undefined }}
+          />
+        </div>
       }
     >
       {lowCount > 0 && (
@@ -176,12 +185,22 @@ export default function Index({ stocks, summary, filters }: any) {
                     )}
                   </td>
                   <td className="p-2">
-                    <Link
-                      href={`/admin/stocks/kartu-stok?item_id=${row.item_id}`}
-                      className="text-sm font-medium text-blue-600 hover:underline"
-                    >
-                      Kartu Stok
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Link
+                        href={`/admin/stocks/kartu-stok?item_id=${row.item_id}`}
+                        className="text-sm font-medium text-blue-600 hover:underline"
+                      >
+                        Kartu Stok
+                      </Link>
+                      <PrintPdfIconLink
+                        href={`/admin/stocks/card/print-pdf/${row.item_id}`}
+                        label={`Cetak Kartu Stok ${row.item_code}`}
+                      />
+                      <ExportExcelIconLink
+                        href={`/admin/stocks/card/export-excel/${row.item_id}`}
+                        label={`Ekspor Excel Kartu Stok ${row.item_code}`}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))

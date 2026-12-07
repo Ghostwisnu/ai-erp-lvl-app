@@ -5,6 +5,7 @@ export default function Show({ unit }: any) {
         <MasterShow
             title="Detail Satuan"
             resource="units"
+            printHref={`/admin/units/${unit.id}/print-pdf`}
             record={unit}
             rows={[
                 { label: 'Kode', value: unit.code },

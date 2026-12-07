@@ -5,6 +5,7 @@ export default function Show({ department }: any) {
         <MasterShow
             title="Detail Departement"
             resource="departments"
+            printHref={`/admin/departments/${department.id}/print-pdf`}
             record={department}
             rows={[
                 { label: 'Kode', value: department.code },

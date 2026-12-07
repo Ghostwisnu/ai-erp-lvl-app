@@ -18,6 +18,8 @@ export default function Index({ items, categories, filters }: any) {
             title="Item"
             description="Daftar item terpadu (material dan barang jadi)."
             resource="items"
+            printHref="/admin/items/print-pdf"
+            exportHref="/admin/items/export-excel"
             addLabel="Tambah Item"
             paginator={items}
             filters={filters}

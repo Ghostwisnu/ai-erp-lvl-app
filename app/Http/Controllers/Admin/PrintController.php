@@ -202,6 +202,69 @@ class PrintController
     }
 
     /**
+     * Cetak daftar stok seluruh item (halaman Stok, D18).
+     *
+     * Backend fase 4 belum punya PDF untuk daftar stok (hanya XLSX). Route ini
+     * diisi frontend card t_96a13f8c agar tombol "Cetak List Stok" berfungsi,
+     * memakai ulang view print.master_list supaya tampilan konsisten.
+     * Qty tidak dijumlah lintas satuan (D18) — baris per item.
+     */
+    public function stocksList(Request $request)
+    {
+        $search = $request->string('search')->trim()->value();
+        $onlyLow = $request->boolean('low');
+
+        $stocks = Stock::query()
+            ->with(['item:id,item_code,description,unit_id,min_stock', 'item.unit:id,code'])
+            ->when($search !== '' && $search !== null, function ($query) use ($search) {
+                $query->whereHas('item', function ($q) use ($search) {
+                    $q->where('item_code', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('item_id')
+            ->get()
+            ->map(function (Stock $stock) {
+                $item = $stock->item;
+                $onHand = (float) $stock->qty_on_hand;
+                $minStock = (float) ($item?->min_stock ?? 0);
+                $isLow = $minStock > 0 && $onHand < $minStock;
+
+                return [
+                    'item_code' => $item?->item_code,
+                    'description' => $item?->description,
+                    'unit_code' => $item?->unit?->code,
+                    'warehouse' => $stock->warehouse,
+                    'qty_on_hand' => $onHand,
+                    'qty_reserved' => (float) $stock->qty_reserved,
+                    'min_stock' => $minStock,
+                    'status' => $isLow ? 'Di bawah min' : 'Aman',
+                ];
+            })
+            ->when($onlyLow, fn ($collection) => $collection->where('status', 'Di bawah min'))
+            ->values();
+
+        $columns = [
+            ['Kode Item', 'item_code', 'text'],
+            ['Deskripsi', 'description', 'text'],
+            ['Satuan', 'unit_code', 'text'],
+            ['Gudang', 'warehouse', 'text'],
+            ['On Hand', 'qty_on_hand', 'qty'],
+            ['Reserved', 'qty_reserved', 'qty'],
+            ['Min Stock', 'min_stock', 'qty'],
+            ['Status', 'status', 'text'],
+        ];
+
+        $pdf = PrintService::pdf('print.master_list', [
+            'label' => 'Stok Seluruh Item',
+            'columns' => $columns,
+            'rows' => $stocks,
+        ], PrintService::LANDSCAPE, 'AI ERP · Daftar Stok');
+
+        return $pdf->stream(PrintService::filename('daftar-stok'));
+    }
+
+    /**
      * Cetak satu baris master data (detail).
      *
      * Parameter diambil eksplisit dari route: Laravel mengisi parameter URI

@@ -285,6 +285,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         ->whereNumber('item')->name('stocks.card.export-excel')->middleware('permission:stocks.index');
     Route::get('stocks/export-excel', [ExportController::class, 'stocks'])
         ->name('stocks.export-excel')->middleware('permission:stocks.index');
+    Route::get('stocks/print-pdf', [PrintController::class, 'stocksList'])
+        ->name('stocks.print-pdf')->middleware('permission:stocks.index');
 
 
     // --- INVENTORY ASET ---

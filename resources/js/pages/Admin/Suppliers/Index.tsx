@@ -9,6 +9,8 @@ export default function Index({ suppliers, filters }: any) {
             title="Supplier"
             description="Data pemasok beserta rekening bank dan lead time."
             resource="suppliers"
+            printHref="/admin/suppliers/print-pdf"
+            exportHref="/admin/suppliers/export-excel"
             addLabel="Tambah Supplier"
             paginator={suppliers}
             filters={filters}

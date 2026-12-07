@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ExportExcelButton, PrintPdfButton } from '@/components/print/print-kit';
 import { DocStatusBadge, qty } from '@/components/document-control/doc-kit';
 import { PageCard, text } from '@/components/master-data/master-kit';
 import type { Row } from '@/components/master-data/master-kit';
@@ -94,6 +95,8 @@ export default function Show({ bom }: any) {
             <Button asChild>
               <Link href={`/admin/spk-msp/create?bom_id=${bom.id}`}>+ Buat SPK / MSP</Link>
             </Button>
+            <PrintPdfButton href={`/admin/bom/${bom.id}/print-pdf`} label="Cetak PDF" />
+            <ExportExcelButton href={`/admin/bom/${bom.id}/export-excel`} label="Ekspor Excel" />
           </div>
         }
       >

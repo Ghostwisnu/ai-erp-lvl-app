@@ -5,6 +5,7 @@ export default function Show({ itemCategory }: any) {
         <MasterShow
             title="Detail Kategori Item"
             resource="item-categories"
+            printHref={`/admin/item-categories/${itemCategory.id}/print-pdf`}
             record={itemCategory}
             rows={[
                 { label: 'Kode', value: itemCategory.code },

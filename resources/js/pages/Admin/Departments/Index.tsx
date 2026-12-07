@@ -10,6 +10,8 @@ export default function Index({ departments, filters }: any) {
             title="Departement"
             description="Departemen produksi dan pendukung."
             resource="departments"
+            printHref="/admin/departments/print-pdf"
+            exportHref="/admin/departments/export-excel"
             addLabel="Tambah Departement"
             paginator={departments}
             filters={filters}

@@ -9,6 +9,8 @@ export default function Index({ customers, filters }: any) {
             title="Customer"
             description="Data pelanggan beserta alamat dan termin pembayaran."
             resource="customers"
+            printHref="/admin/customers/print-pdf"
+            exportHref="/admin/customers/export-excel"
             addLabel="Tambah Customer"
             paginator={customers}
             filters={filters}

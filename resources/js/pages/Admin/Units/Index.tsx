@@ -9,6 +9,8 @@ export default function Index({ units, filters }: any) {
             title="Satuan"
             description="Satuan ukur item, termasuk pengaturan izin nilai desimal."
             resource="units"
+            printHref="/admin/units/print-pdf"
+            exportHref="/admin/units/export-excel"
             addLabel="Tambah Satuan"
             paginator={units}
             filters={filters}

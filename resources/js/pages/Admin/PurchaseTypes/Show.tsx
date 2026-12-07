@@ -5,6 +5,7 @@ export default function Show({ purchaseType }: any) {
         <MasterShow
             title="Detail Jenis Pembelian"
             resource="purchase-types"
+            printHref={`/admin/purchase-types/${purchaseType.id}/print-pdf`}
             record={purchaseType}
             rows={[
                 { label: 'Nama', value: purchaseType.name },

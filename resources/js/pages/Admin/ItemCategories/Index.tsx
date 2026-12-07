@@ -10,6 +10,8 @@ export default function Index({ itemCategories, filters }: any) {
             title="Kategori Item"
             description="Kelompok item untuk pengelompokan material dan barang jadi."
             resource="item-categories"
+            printHref="/admin/item-categories/print-pdf"
+            exportHref="/admin/item-categories/export-excel"
             addLabel="Tambah Kategori Item"
             paginator={itemCategories}
             filters={filters}

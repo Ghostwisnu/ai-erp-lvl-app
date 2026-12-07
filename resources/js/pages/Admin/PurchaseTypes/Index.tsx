@@ -9,6 +9,8 @@ export default function Index({ purchaseTypes, filters }: any) {
             title="Jenis Pembelian"
             description="Klasifikasi pembelian, mis. Lokal dan Import."
             resource="purchase-types"
+            printHref="/admin/purchase-types/print-pdf"
+            exportHref="/admin/purchase-types/export-excel"
             addLabel="Tambah Jenis Pembelian"
             paginator={purchaseTypes}
             filters={filters}

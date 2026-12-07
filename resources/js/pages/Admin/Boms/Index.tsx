@@ -1,4 +1,8 @@
-import { MasterIndex } from '@/components/master-data/master-kit';
+import {
+  ExportExcelIconLink,
+  PrintPdfIconLink,
+} from '@/components/print/print-kit';
+import { MasterIndex, RowActions } from '@/components/master-data/master-kit';
 import type { Row } from '@/components/master-data/master-kit';
 import { DocStatusBadge, StatusOptions } from '@/components/document-control/doc-kit';
 
@@ -14,6 +18,16 @@ export default function Index({ boms, brands, filters }: any) {
       filters={filters}
       searchPlaceholder="Cari nomor BOM, revisi, atau FG..."
       emptyText="Belum ada BOM."
+      rowActions={(row: Row) => (
+        <div className="flex flex-wrap items-center gap-3">
+          <RowActions resource="bom" row={row} label="BOM" />
+          <PrintPdfIconLink href={`/admin/bom/${row.id}/print-pdf`} label={`Cetak PDF ${row.bom_no}`} />
+          <ExportExcelIconLink
+            href={`/admin/bom/${row.id}/export-excel`}
+            label={`Ekspor Excel ${row.bom_no}`}
+          />
+        </div>
+      )}
       selectFilters={[
         {
           name: 'brand_id',

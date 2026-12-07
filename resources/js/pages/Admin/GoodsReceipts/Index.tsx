@@ -1,4 +1,8 @@
 import { Link } from '@inertiajs/react';
+import {
+  ExportExcelIconLink,
+  PrintPdfIconLink,
+} from '@/components/print/print-kit';
 import { MasterIndex } from '@/components/master-data/master-kit';
 import type { Row } from '@/components/master-data/master-kit';
 import { PoStatusBadge, tanggal } from '@/components/inventory/inv-kit';
@@ -19,7 +23,7 @@ export default function Index({ goods_receipts, filters }: any) {
       searchPlaceholder="Cari nomor GR atau PO..."
       emptyText="Belum ada barang datang."
       rowActions={(row: Row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href={`/admin/gr/${row.id}`}
             className="text-sm font-medium text-gray-600 hover:underline"
@@ -34,6 +38,11 @@ export default function Index({ goods_receipts, filters }: any) {
               Terima Lagi
             </Link>
           )}
+          <PrintPdfIconLink href={`/admin/gr/${row.id}/print-pdf`} label={`Cetak PDF ${row.gr_no}`} />
+          <ExportExcelIconLink
+            href={`/admin/gr/${row.id}/export-excel`}
+            label={`Ekspor Excel ${row.gr_no}`}
+          />
         </div>
       )}
       columns={[

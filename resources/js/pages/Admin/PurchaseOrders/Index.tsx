@@ -1,3 +1,8 @@
+import { Link } from '@inertiajs/react';
+import {
+  ExportExcelIconLink,
+  PrintPdfIconLink,
+} from '@/components/print/print-kit';
 import { MasterIndex } from '@/components/master-data/master-kit';
 import type { Row } from '@/components/master-data/master-kit';
 import { PoStatusBadge, idr, money, tanggal } from '@/components/inventory/inv-kit';
@@ -87,6 +92,21 @@ export default function Index({ purchase_orders, suppliers, statuses, filters }:
           render: (row: Row) => <PoStatusBadge status={row.status} />,
         },
       ]}
+      rowActions={(row: Row) => (
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/admin/po/${row.id}`}
+            className="text-sm font-medium text-gray-600 hover:underline"
+          >
+            Lihat
+          </Link>
+          <PrintPdfIconLink href={`/admin/po/${row.id}/print-pdf`} label={`Cetak PDF ${row.po_no}`} />
+          <ExportExcelIconLink
+            href={`/admin/po/${row.id}/export-excel`}
+            label={`Ekspor Excel ${row.po_no}`}
+          />
+        </div>
+      )}
     />
   );
 }

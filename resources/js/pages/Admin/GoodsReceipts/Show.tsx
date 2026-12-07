@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { ExportExcelButton, PrintPdfButton } from '@/components/print/print-kit';
 import { PageCard, text } from '@/components/master-data/master-kit';
 import { PoStatusBadge, qty, tanggal } from '@/components/inventory/inv-kit';
 
@@ -26,6 +27,8 @@ export default function Show({ gr }: any) {
                 <Link href={`/admin/po/${gr.po_id}`}>Lihat PO</Link>
               </Button>
             )}
+            <PrintPdfButton href={`/admin/gr/${gr?.id}/print-pdf`} label="Cetak PDF" />
+            <ExportExcelButton href={`/admin/gr/${gr?.id}/export-excel`} label="Ekspor Excel" />
           </div>
         }
       >

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DocStatusBadge, KebutuhanTable, qty } from '@/components/document-control/doc-kit';
+import { ExportExcelButton, PrintPdfButton } from '@/components/print/print-kit';
 import { PageCard, text } from '@/components/master-data/master-kit';
 
 function StatusChanger({ spk }: { spk: any }) {
@@ -39,7 +40,8 @@ function StatusChanger({ spk }: { spk: any }) {
  *
  * Menampilkan dua set nilai (SPK & MSP) dari snapshot backend — D1/D2.
  * Tidak ada tombol sync: edit BOM setelah dokumen dibuat tidak mengubah
- * dokumen ini. Dua tombol cetak terpisah disiapkan untuk fase 4 (disabled).
+ * dokumen ini. Dua tombol cetak terpisah (Nilai SPK & Nilai MSP) + ekspor
+ * Excel masing-masing — D1/D16.
  */
 export default function Show({ spk_msp }: any) {
   const sizes: any[] = spk_msp.sizes ?? [];
@@ -135,22 +137,22 @@ export default function Show({ spk_msp }: any) {
             </span>
           </h3>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled
-              title="Cetak Nilai SPK tersedia pada fase 4"
-            >
-              Cetak Nilai SPK
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled
-              title="Cetak Nilai MSP tersedia pada fase 4"
-            >
-              Cetak Nilai MSP
-            </Button>
+            <PrintPdfButton
+              href={`/admin/spk-msp/${spk_msp.id}/print-pdf/spk`}
+              label="Cetak Nilai SPK"
+            />
+            <PrintPdfButton
+              href={`/admin/spk-msp/${spk_msp.id}/print-pdf/msp`}
+              label="Cetak Nilai MSP"
+            />
+            <ExportExcelButton
+              href={`/admin/spk-msp/${spk_msp.id}/export-excel/spk`}
+              label="Ekspor Excel SPK"
+            />
+            <ExportExcelButton
+              href={`/admin/spk-msp/${spk_msp.id}/export-excel/msp`}
+              label="Ekspor Excel MSP"
+            />
           </div>
         </div>
 
