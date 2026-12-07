@@ -19,9 +19,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionSeeder::class,
             RoleSeeder::class,
+            MasterDataPermissionSeeder::class,
             MenuSeeder::class,
+            MasterDataMenuSeeder::class,
             NavigationMenuSeeder::class,
             UserSeeder::class,
+            MasterDataSeeder::class,
         ]);
     }
 }

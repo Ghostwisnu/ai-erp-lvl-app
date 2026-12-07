@@ -4,19 +4,27 @@ use App\Http\Controllers\Admin\AssetCatalogController;
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CurrencyController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DefectCategoryController;
+use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\ItemCategoryController;
+use App\Http\Controllers\Admin\ItemController;
 use App\Http\Controllers\Admin\LeaveRequestController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\OvertimeController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PurchaseTypeController;
 use App\Http\Controllers\Admin\RekapAbsensiController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingFingerController;
 use App\Http\Controllers\Admin\SubMenuController;
+use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\FingerPushController;
 use App\Http\Controllers\Produksi\DefectController;
@@ -102,6 +110,37 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // --- PRODUKSI (Master) ---
     Route::resource('brands', BrandController::class)->middleware('permission:manage-brands');
     Route::resource('defect-categories', DefectCategoryController::class)->middleware('permission:manage-defects');
+
+    // --- MASTER DATA BARU (Fase 1) ---
+    // Permission per resource-action: {resource}.{index|create|store|show|edit|update|destroy}.
+    // Dipetakan per aksi (bukan satu permission untuk semua) agar role viewer (hanya
+    // index/show) dan purchasing (penuh) bisa dibedakan.
+    $masterResources = [
+        'item-categories' => ['controller' => ItemCategoryController::class, 'param' => 'item_category'],
+        'units' => ['controller' => UnitController::class, 'param' => 'unit'],
+        'items' => ['controller' => ItemController::class, 'param' => 'item'],
+        'customers' => ['controller' => CustomerController::class, 'param' => 'customer'],
+        'suppliers' => ['controller' => SupplierController::class, 'param' => 'supplier'],
+        'currencies' => ['controller' => CurrencyController::class, 'param' => 'currency'],
+        'purchase-types' => ['controller' => PurchaseTypeController::class, 'param' => 'purchase_type'],
+        'departments' => ['controller' => DepartmentController::class, 'param' => 'department'],
+    ];
+
+    foreach ($masterResources as $uri => $resource) {
+        $controller = $resource['controller'];
+        $member = "{$uri}/{{$resource['param']}}";
+
+        Route::get($uri, [$controller, 'index'])->name("{$uri}.index")->middleware("permission:{$uri}.index");
+        Route::get("{$uri}/create", [$controller, 'create'])->name("{$uri}.create")->middleware("permission:{$uri}.create");
+        Route::post($uri, [$controller, 'store'])->name("{$uri}.store")->middleware("permission:{$uri}.store");
+        Route::get($member, [$controller, 'show'])->name("{$uri}.show")->middleware("permission:{$uri}.show");
+        Route::get("{$member}/edit", [$controller, 'edit'])->name("{$uri}.edit")->middleware("permission:{$uri}.edit");
+        Route::put($member, [$controller, 'update'])->name("{$uri}.update")->middleware("permission:{$uri}.update");
+        Route::patch($member, [$controller, 'update']);
+        Route::delete($member, [$controller, 'destroy'])->name("{$uri}.destroy")->middleware("permission:{$uri}.destroy");
+    }
+
+    unset($masterResources, $uri, $resource, $controller, $member);
 
     // --- INVENTORY ASET ---
     Route::get('/assets/reports/export', [AssetController::class, 'export'])->name('assets.export')->middleware('permission:manage-assets');
