@@ -10,17 +10,74 @@ use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 class OvertimeController extends BaseAdminController
 {
     /** @return Responsable|Response */
-    public function index()
+    public function index(Request $request)
     {
-        $overtimes = Overtime::withCount('employees')->orderBy('date', 'desc')->paginate(10);
+        $filters = $this->overtimeFiltersFrom($request);
+        $filterError = null;
 
-        return $this->renderAdminPage('Admin/Overtimes/Index', ['overtimes' => $overtimes]);
+        if ($filters['from'] !== null && $filters['to'] !== null && $filters['from'] > $filters['to']) {
+            // Rentang tidak valid: tampilkan 0 baris (HTTP 200) + pesan, bukan exception.
+            $filters['invalid_range'] = true;
+            $filterError = 'Tanggal "Sampai" tidak boleh lebih awal daripada tanggal "Dari". Tidak ada data yang cocok dengan rentang ini.';
+        }
+
+        $overtimes = Overtime::withCount('employees')
+            ->forList($filters)
+            ->paginate(10)
+            ->withQueryString();
+
+        return $this->renderAdminPage('Admin/Overtimes/Index', [
+            'overtimes' => $overtimes,
+            'filters' => [
+                'from' => $filters['from'],
+                'to' => $filters['to'],
+                'department' => $filters['department'],
+            ],
+            'departments' => $this->overtimeDepartments(),
+            'filterError' => $filterError,
+        ]);
+    }
+
+    /**
+     * Normalisasi lembut input filter: nilai tidak valid diabaikan, tidak pernah 500.
+     *
+     * @return array{from: ?string, to: ?string, department: ?string, invalid_range?: bool}
+     */
+    private function overtimeFiltersFrom(Request $request): array
+    {
+        $from = $request->query('from');
+        $to = $request->query('to');
+        $department = $request->query('department');
+
+        return [
+            'from' => is_string($from) && $from !== '' && Validator::make(['from' => $from], ['from' => 'date_format:Y-m-d'])->passes() ? $from : null,
+            'to' => is_string($to) && $to !== '' && Validator::make(['to' => $to], ['to' => 'date_format:Y-m-d'])->passes() ? $to : null,
+            'department' => is_string($department) && $department !== '' ? $department : null,
+        ];
+    }
+
+    /**
+     * Opsi filter departemen = nilai distinct nyata di tabel overtimes (terurut, tanpa "Semua").
+     *
+     * @return list<string>
+     */
+    private function overtimeDepartments(): array
+    {
+        return Overtime::query()
+            ->whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->orderBy('department')
+            ->pluck('department')
+            ->values()
+            ->all();
     }
 
     // METHOD UNTUK JADWAL HARIAN (Ini yang tadi error)
@@ -32,7 +89,7 @@ class OvertimeController extends BaseAdminController
         $overtimes = Overtime::with(['employees' => function ($query) {
             $query->withPivot('duration', 'type', 'mutation_reason');
         }])
-            ->where('date', $date)
+            ->filtered(['date' => $date])
             ->get();
 
         return $this->renderAdminPage('Admin/Overtimes/DailySchedule', [
