@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
             MasterDataPermissionSeeder::class,
             MenuSeeder::class,
             MasterDataMenuSeeder::class,
+            DokumenControlPermissionSeeder::class,
+            DokumenControlMenuSeeder::class,
             NavigationMenuSeeder::class,
             UserSeeder::class,
             MasterDataSeeder::class,

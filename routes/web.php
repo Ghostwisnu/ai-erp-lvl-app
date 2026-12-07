@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AssetCatalogController;
 use App\Http\Controllers\Admin\AssetController;
 use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\BomController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Admin\RekapAbsensiController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingFingerController;
+use App\Http\Controllers\Admin\SpkMspController;
 use App\Http\Controllers\Admin\SubMenuController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UnitController;
@@ -141,6 +143,37 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     }
 
     unset($masterResources, $uri, $resource, $controller, $member);
+
+    // --- DOKUMEN CONTROL (Fase 2) ---
+    // Dua resource baru: BOM (admin.bom.*, URI /admin/bom) dan SPK/MSP
+    // (admin.spk-msp.*, URI /admin/spk-msp) — nama route sesuai keputusan card
+    // dan dipakai card frontend t_f85c90bf.
+    // Route `produksi.spks` (SPK produksi lama) TIDAK disentuh (R2).
+    Route::post('spk-msp/preview', [SpkMspController::class, 'preview'])
+        ->name('spk-msp.preview')
+        ->middleware('permission:spk-msp.index');
+
+    $dokumenResources = [
+        'bom' => ['controller' => BomController::class, 'param' => 'bom', 'name' => 'bom'],
+        'spk-msp' => ['controller' => SpkMspController::class, 'param' => 'spk_msp', 'name' => 'spk-msp'],
+    ];
+
+    foreach ($dokumenResources as $uri => $resource) {
+        $controller = $resource['controller'];
+        $name = $resource['name'];
+        $member = "{$uri}/{{$resource['param']}}";
+
+        Route::get($uri, [$controller, 'index'])->name("{$name}.index")->middleware("permission:{$name}.index");
+        Route::get("{$uri}/create", [$controller, 'create'])->name("{$name}.create")->middleware("permission:{$name}.create");
+        Route::post($uri, [$controller, 'store'])->name("{$name}.store")->middleware("permission:{$name}.store");
+        Route::get($member, [$controller, 'show'])->name("{$name}.show")->middleware("permission:{$name}.show");
+        Route::get("{$member}/edit", [$controller, 'edit'])->name("{$name}.edit")->middleware("permission:{$name}.edit");
+        Route::put($member, [$controller, 'update'])->name("{$name}.update")->middleware("permission:{$name}.update");
+        Route::patch($member, [$controller, 'update'])->middleware("permission:{$name}.update");
+        Route::delete($member, [$controller, 'destroy'])->name("{$name}.destroy")->middleware("permission:{$name}.destroy");
+    }
+
+    unset($dokumenResources, $uri, $resource, $controller, $member, $name);
 
     // --- INVENTORY ASET ---
     Route::get('/assets/reports/export', [AssetController::class, 'export'])->name('assets.export')->middleware('permission:manage-assets');
