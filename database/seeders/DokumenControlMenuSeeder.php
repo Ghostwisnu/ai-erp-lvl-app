@@ -33,9 +33,9 @@ class DokumenControlMenuSeeder extends Seeder
 
         foreach ($subMenus as $row) {
             SubMenu::updateOrCreate(
-                ['menu_id' => $menu->id, 'route' => $row['route']],
+                ['menu_id' => $menu->id, 'name' => $row['name']],
                 [
-                    'name' => $row['name'],
+                    'route' => $row['route'],
                     'order' => $row['order'],
                     'permission_name' => $row['permission'],
                 ],
