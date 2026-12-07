@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cxc6Cfnh.js";import{t}from"./compiler-runtime-CNDDPdWf.js";import{t as n}from"./SpkMspForm-hjuD4Niu.js";var r=t(),i=e();function a(e){let t=(0,r.c)(3),{spk_msp:a,boms:o}=e,s;return t[0]!==o||t[1]!==a?(s=(0,i.jsx)(n,{mode:`edit`,spk_msp:a,boms:o}),t[0]=o,t[1]=a,t[2]=s):s=t[2],s}export{a as default};

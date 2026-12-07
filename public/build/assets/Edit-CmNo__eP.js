@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cxc6Cfnh.js";import{t}from"./compiler-runtime-CNDDPdWf.js";import{n}from"./master-kit-BrCveNKE.js";import{unitFields as r}from"./Create-DDfEeynq.js";var i=t(),a=e();function o(e){let t=(0,i.c)(2),{unit:o}=e,s;return t[0]===o?s=t[1]:(s=(0,a.jsx)(n,{title:`Edit Satuan`,resource:`units`,record:o,fields:r}),t[0]=o,t[1]=s),s}export{o as default};
