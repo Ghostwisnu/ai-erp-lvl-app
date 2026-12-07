@@ -258,11 +258,13 @@ export function MasterIndex({
     columns,
     emptyText = 'Belum ada data.',
     extra,
+    addHref,
+    rowActions,
 }: {
     title: string;
     description?: string;
-    resource: string;
-    addLabel: string;
+    resource?: string;
+    addLabel?: string;
     paginator?: Paginator;
     rows?: Row[];
     filters?: Row;
@@ -272,9 +274,13 @@ export function MasterIndex({
     columns: IndexColumn[];
     emptyText?: string;
     extra?: ReactNode;
+    addHref?: string;
+    /** Aksi kustom per baris; default Lihat/Edit/Hapus. `null` = tanpa kolom Aksi. */
+    rowActions?: ((row: Row) => ReactNode) | null;
 }) {
     const data: Row[] = paginator?.data ?? rows ?? [];
-    const basePath = `/admin/${resource}`;
+    const basePath = resource ? `/admin/${resource}` : '';
+    const hasActions = rowActions !== null;
     const [search, setSearch] = useState<string>(filters?.search ?? '');
     const [selected, setSelected] = useState<Record<string, string>>(() => {
         const initial: Record<string, string> = {};
@@ -355,9 +361,11 @@ export function MasterIndex({
             title={title}
             description={description}
             actions={
-                <Button asChild>
-                    <Link href={`${basePath}/create`}>+ {addLabel}</Link>
-                </Button>
+                addLabel ? (
+                    <Button asChild>
+                        <Link href={addHref ?? `${basePath}/create`}>+ {addLabel}</Link>
+                    </Button>
+                ) : undefined
             }
         >
             {(searchable || selectFilters.length > 0) && (
@@ -409,16 +417,18 @@ export function MasterIndex({
                                     {column.label}
                                 </th>
                             ))}
-                            <th className="p-2 text-sm font-semibold text-gray-700">
-                                Aksi
-                            </th>
+                            {hasActions && (
+                                <th className="p-2 text-sm font-semibold text-gray-700">
+                                    Aksi
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
                         {data.length === 0 ? (
                             <tr>
                                 <td
-                                    colSpan={columns.length + 1}
+                                    colSpan={columns.length + (hasActions ? 1 : 0)}
                                     className="p-6 text-center text-sm text-gray-500"
                                 >
                                     {emptyText}
@@ -441,16 +451,22 @@ export function MasterIndex({
                                             {column.render(row)}
                                         </td>
                                     ))}
-                                    <td className="p-2">
-                                        <RowActions
-                                            resource={resource}
-                                            row={row}
-                                            label={addLabel.replace(
-                                                /^Tambah\s+/,
-                                                '',
+                                    {hasActions && (
+                                        <td className="p-2">
+                                            {rowActions ? (
+                                                rowActions(row)
+                                            ) : (
+                                                <RowActions
+                                                    resource={resource ?? ''}
+                                                    row={row}
+                                                    label={(addLabel ?? '').replace(
+                                                        /^Tambah\s+/,
+                                                        '',
+                                                    )}
+                                                />
                                             )}
-                                        />
-                                    </td>
+                                        </td>
+                                    )}
                                 </tr>
                             ))
                         )}

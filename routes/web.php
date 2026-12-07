@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DefectCategoryController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\GoodsReceiptController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\ItemCategoryController;
 use App\Http\Controllers\Admin\ItemController;
@@ -18,12 +19,14 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\OvertimeController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\PurchaseTypeController;
 use App\Http\Controllers\Admin\RekapAbsensiController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingFingerController;
 use App\Http\Controllers\Admin\SpkMspController;
+use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\SubMenuController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UnitController;
@@ -174,6 +177,57 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     }
 
     unset($dokumenResources, $uri, $resource, $controller, $member, $name);
+
+    // --- FASE 3: PO (Dokumen Control) + INVENTORY (GR, Stok, Kartu Stok) ---
+    // Route name: admin.po.*, admin.gr.*, admin.stocks.* (kontrak card frontend t_608dc7af).
+    // Permission per resource-action, pola fase 1/2. Approve/reject PO pakai
+    // permission po.approve + role approver (D10/D15).
+    Route::get('po/spk-lines', [PurchaseOrderController::class, 'previewLines'])
+        ->name('po.spk-lines')->middleware('permission:po.index');
+    Route::post('po/{po}/status', [PurchaseOrderController::class, 'transition'])
+        ->name('po.status')->middleware('permission:po.update');
+    Route::post('po/{po}/lines/{line}/photos', [PurchaseOrderController::class, 'storePhotos'])
+        ->name('po.photos.store')->middleware('permission:po.update');
+    Route::delete('po/{po}/photos/{photo}', [PurchaseOrderController::class, 'destroyPhoto'])
+        ->name('po.photos.destroy')->middleware('permission:po.update');
+
+    $fase3Resources = [
+        'po' => ['controller' => PurchaseOrderController::class, 'param' => 'po', 'name' => 'po'],
+        'gr' => ['controller' => GoodsReceiptController::class, 'param' => 'gr', 'name' => 'gr'],
+    ];
+
+    foreach ($fase3Resources as $uri => $resource) {
+        $controller = $resource['controller'];
+        $name = $resource['name'];
+        $member = "{$uri}/{{$resource['param']}}";
+
+        Route::get($uri, [$controller, 'index'])->name("{$name}.index")->middleware("permission:{$name}.index");
+        Route::get("{$uri}/create", [$controller, 'create'])->name("{$name}.create")->middleware("permission:{$name}.create");
+        Route::post($uri, [$controller, 'store'])->name("{$name}.store")->middleware("permission:{$name}.store");
+        Route::get($member, [$controller, 'show'])->name("{$name}.show")->middleware("permission:{$name}.show");
+        Route::delete($member, [$controller, 'destroy'])->name("{$name}.destroy")->middleware("permission:{$name}.destroy");
+    }
+
+    // Edit/update hanya PO (GR tidak bisa diubah setelah posting — D13).
+    Route::get('po/{po}/edit', [PurchaseOrderController::class, 'edit'])
+        ->name('po.edit')->middleware('permission:po.edit');
+    Route::put('po/{po}', [PurchaseOrderController::class, 'update'])
+        ->name('po.update')->middleware('permission:po.update');
+    Route::patch('po/{po}', [PurchaseOrderController::class, 'update'])
+        ->middleware('permission:po.update');
+
+    // GR: baris PO (JSON) untuk form pilih PO.
+    Route::get('gr/po-lines/{po}', [GoodsReceiptController::class, 'poLines'])
+        ->name('gr.po-lines')->middleware('permission:gr.create');
+
+    // Inventory: stok + kartu stok.
+    Route::get('stocks/kartu-stok', [StockController::class, 'card'])
+        ->name('stocks.card')->middleware('permission:stocks.index');
+    Route::get('stocks', [StockController::class, 'index'])
+        ->name('stocks.index')->middleware('permission:stocks.index');
+
+    unset($fase3Resources, $uri, $resource, $controller, $member, $name);
+
 
     // --- INVENTORY ASET ---
     Route::get('/assets/reports/export', [AssetController::class, 'export'])->name('assets.export')->middleware('permission:manage-assets');

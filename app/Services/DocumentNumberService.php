@@ -83,6 +83,18 @@ class DocumentNumberService
         return $this->next('SPK', $date);
     }
 
+    /** Nomor Purchase Order berikutnya, contoh `PO/2612/0001` (D7). */
+    public function nextPo(?Carbon $date = null): string
+    {
+        return $this->next('PO', $date);
+    }
+
+    /** Nomor Goods Receipt berikutnya, contoh `GR/2612/0001` (D7). */
+    public function nextGr(?Carbon $date = null): string
+    {
+        return $this->next('GR', $date);
+    }
+
     private function isUniqueViolation(QueryException $exception): bool
     {
         // MySQL duplicate entry (1062) atau SQLite unique constraint (19/2067).
