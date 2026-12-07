@@ -24,6 +24,8 @@ use App\Http\Controllers\Admin\PurchaseTypeController;
 use App\Http\Controllers\Admin\RekapAbsensiController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\Admin\PrintController;
 use App\Http\Controllers\Admin\SettingFingerController;
 use App\Http\Controllers\Admin\SpkMspController;
 use App\Http\Controllers\Admin\StockController;
@@ -115,6 +117,21 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // --- PRODUKSI (Master) ---
     Route::resource('brands', BrandController::class)->middleware('permission:manage-brands');
     Route::resource('defect-categories', DefectCategoryController::class)->middleware('permission:manage-defects');
+
+    // --- CETAK & EKSPOR MASTER DATA (Fase 4) ---
+    // HARUS terdaftar sebelum resource show ({$entity}/{$param}) agar
+    // "items/print-pdf" tidak tertangkap oleh "items/{item}".
+    foreach (['item-categories', 'units', 'items', 'customers', 'suppliers', 'currencies', 'purchase-types', 'departments'] as $entity) {
+        Route::get("{$entity}/print-pdf", [PrintController::class, 'masterList'])
+            ->defaults('entity', $entity)
+            ->name("{$entity}.print-pdf")->middleware("permission:{$entity}.index");
+        Route::get("{$entity}/{id}/print-pdf", [PrintController::class, 'masterDetail'])
+            ->defaults('entity', $entity)->whereNumber('id')
+            ->name("{$entity}.print-pdf.detail")->middleware("permission:{$entity}.show");
+        Route::get("{$entity}/export-excel", [ExportController::class, 'masterList'])
+            ->defaults('entity', $entity)
+            ->name("{$entity}.export-excel")->middleware("permission:{$entity}.index");
+    }
 
     // --- MASTER DATA BARU (Fase 1) ---
     // Permission per resource-action: {resource}.{index|create|store|show|edit|update|destroy}.
@@ -227,6 +244,47 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         ->name('stocks.index')->middleware('permission:stocks.index');
 
     unset($fase3Resources, $uri, $resource, $controller, $member, $name);
+
+    // --- FASE 4: CETAK PDF & EKSPOR EXCEL (Blade murni, bukan Inertia) ---
+    // Route name sesuai kontrak card frontend (metadata lengkap di handoff).
+    // Permission mengikuti aksi index/show sumber data masing-masing.
+    Route::get('bom/{bom}/print-pdf', [PrintController::class, 'bom'])
+        ->name('bom.print-pdf')->middleware('permission:bom.show');
+    Route::get('bom/{bom}/export-excel', [ExportController::class, 'bom'])
+        ->name('bom.export-excel')->middleware('permission:bom.show');
+
+    Route::get('spk-msp/{spk_msp}/print-pdf/spk', [PrintController::class, 'spk'])
+        ->defaults('nilai', 'spk')
+        ->name('spk-msp.print-pdf.spk')->middleware('permission:spk-msp.show');
+    Route::get('spk-msp/{spk_msp}/print-pdf/msp', [PrintController::class, 'spk'])
+        ->defaults('nilai', 'msp')
+        ->name('spk-msp.print-pdf.msp')->middleware('permission:spk-msp.show');
+    Route::get('spk-msp/{spk_msp}/export-excel/spk', [ExportController::class, 'spk'])
+        ->defaults('nilai', 'spk')
+        ->name('spk-msp.export-excel.spk')->middleware('permission:spk-msp.show');
+    Route::get('spk-msp/{spk_msp}/export-excel/msp', [ExportController::class, 'spk'])
+        ->defaults('nilai', 'msp')
+        ->name('spk-msp.export-excel.msp')->middleware('permission:spk-msp.show');
+    Route::get('spk-msp/{spk_msp}/export-excel', [ExportController::class, 'spk'])
+        ->defaults('nilai', 'both')
+        ->name('spk-msp.export-excel')->middleware('permission:spk-msp.show');
+
+    Route::get('po/{po}/print-pdf', [PrintController::class, 'po'])
+        ->name('po.print-pdf')->middleware('permission:po.show');
+    Route::get('po/{po}/export-excel', [ExportController::class, 'po'])
+        ->name('po.export-excel')->middleware('permission:po.show');
+
+    Route::get('gr/{gr}/print-pdf', [PrintController::class, 'gr'])
+        ->name('gr.print-pdf')->middleware('permission:gr.show');
+    Route::get('gr/{gr}/export-excel', [ExportController::class, 'gr'])
+        ->name('gr.export-excel')->middleware('permission:gr.show');
+
+    Route::get('stocks/card/print-pdf/{item}', [PrintController::class, 'stockCard'])
+        ->whereNumber('item')->name('stocks.card.print-pdf')->middleware('permission:stocks.index');
+    Route::get('stocks/card/export-excel/{item}', [ExportController::class, 'stockCard'])
+        ->whereNumber('item')->name('stocks.card.export-excel')->middleware('permission:stocks.index');
+    Route::get('stocks/export-excel', [ExportController::class, 'stocks'])
+        ->name('stocks.export-excel')->middleware('permission:stocks.index');
 
 
     // --- INVENTORY ASET ---
